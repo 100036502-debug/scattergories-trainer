@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scattergories Trainer</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Scattergories <span>Trainer</span></div>
+  <div class="topbar-right">
+    <span id="xp-chip" class="chip">XP 0</span>
+    <button id="help-btn" class="btn-icon" title="How scoring works" aria-label="Help">?</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= HOME ================= -->
+  <section id="screen-home" class="screen">
+    <h1>Train your brain</h1>
+    <p class="tagline">Practice coming up with <b>lots</b> of answers &mdash; and <b>rare</b> ones &mdash; under pressure.</p>
+
+    <h2>1. Pick a workout</h2>
+    <div class="mode-grid" id="mode-grid"></div>
+
+    <h2>2. Round settings</h2>
+    <div class="panel" id="round-settings">
+      <div class="field" id="field-list">
+        <label for="sel-list">Category list</label>
+        <select id="sel-list"></select>
+        <span class="hint" id="list-hint"></span>
+      </div>
+      <div class="field" id="field-letter">
+        <label for="sel-letter">Round letter</label>
+        <select id="sel-letter"></select>
+        <span class="hint">Only letters from the official 20-letter dice &mdash; never Q, U, V, X, Y, Z.</span>
+      </div>
+      <div class="field">
+        <label for="sel-timer">Timer</label>
+        <select id="sel-timer">
+          <option value="30">30 seconds</option>
+          <option value="60">60 seconds</option>
+          <option value="90">90 seconds</option>
+          <option value="180" selected>3 minutes (official)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sel-cats">Visible categories</label>
+        <select id="sel-cats">
+          <option value="6">6 (beginner)</option>
+          <option value="12" selected>12 (standard)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rng-opp">Opponents: <span id="opp-count">5</span></label>
+        <input type="range" id="rng-opp" min="1" max="10" value="5">
+        <span class="hint" id="difficulty-hint"></span>
+      </div>
+      <div class="field">
+        <label for="sel-diff">Table difficulty</label>
+        <select id="sel-diff">
+          <option value="easy">Easy table (mostly casual players)</option>
+          <option value="balanced" selected>Balanced table</option>
+          <option value="hard">Tough table (experts hunting rares)</option>
+        </select>
+      </div>
+      <div class="field checkbox">
+        <label><input type="checkbox" id="chk-reroll"> Allow one letter reroll per round</label>
+      </div>
+    </div>
+
+    <button id="btn-start" class="btn primary big">Start</button>
+
+    <h2>Your progress</h2>
+    <div class="panel" id="profile-summary"></div>
+  </section>
+
+  <!-- ================= PLAY ================= -->
+  <section id="screen-play" class="screen hidden">
+    <div class="play-head">
+      <div class="play-meta">
+        <div id="round-info" class="muted"></div>
+        <button id="btn-reroll" class="btn small hidden">Reroll letter</button>
+        <button id="btn-done" class="btn primary">Done</button>
+      </div>
+      <div class="letter-timer">
+        <div class="letter" id="letter-display">A</div>
+        <div class="timer" id="timer-display">3:00</div>
+      </div>
+    </div>
+    <p class="muted small-hint">Type your answer, press <b>Enter</b> to jump to the next empty category.</p>
+    <div id="inputs" class="inputs"></div>
+  </section>
+
+  <!-- ================= REVIEW (CHALLENGED) ================= -->
+  <section id="screen-review" class="screen hidden">
+    <h2>Referee check</h2>
+    <p class="muted">These answers pass the letter check, but I can't confidently place them in their category.
+    My default verdict is <b>accepted</b> &mdash; just like a friendly table that only rejects obvious misses.</p>
+    <div id="review-list"></div>
+    <button id="btn-review-done" class="btn primary">Score the round</button>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="screen-results" class="screen hidden">
+    <h2 id="results-title">Round results</h2>
+    <div id="results-table"></div>
+
+    <div class="panel" id="session-stats"></div>
+
+    <div class="panel hidden" id="missed-report">
+      <h3>Rarest answers you missed</h3>
+      <div id="missed-list"></div>
+    </div>
+
+    <div class="panel" id="xp-report"></div>
+    <div class="panel hidden" id="badge-report"></div>
+    <div class="panel hidden" id="game-over"></div>
+
+    <div class="actions">
+      <button id="btn-next-round" class="btn primary big"></button>
+      <button id="btn-home" class="btn">Home</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= HELP OVERLAY ================= -->
+<div id="help-overlay" class="overlay hidden">
+  <div class="overlay-card">
+    <button id="help-close" class="btn-icon close">&times;</button>
+    <h2>How scoring works</h2>
+    <ul>
+      <li><b>Letter check.</b> Your answer must start with the round letter. Leading "A", "An" and "The" don't count
+        ("The Apple" is a valid A). In <b>proper nouns</b>, <i>any</i> word matching counts &mdash; "Harry S. Truman" is a valid S.</li>
+      <li><b>Points.</b> When time runs out the simulated table submits answers. If <b>nobody</b> else has your answer you score it;
+        if anyone else does, it's worth 0. Blank answers score 0, and you can't repeat yourself within a round.</li>
+      <li><b>Rarity.</b> <span class="tag rare">Rare</span> = 0 opponents have it, <span class="tag uncommon">Uncommon</span> = 1 opponent,
+        <span class="tag common">Common</span> = 2&ndash;3 or more opponents.</li>
+      <li><b>Alliteration bonus.</b> In a proper noun, every <i>extra</i> word that starts with the round letter adds +1:
+        "Ronald Reagan" = 2 points, "Hubert Horatio Humphrey" = 3 points.</li>
+      <li><b>Rounds &amp; games.</b> A standard game is 3 rounds; the app reports your total and whether you beat the table.</li>
+      <li><b>Referee.</b> Answers I can't confidently place in a category get flagged as <b>challenged</b> &mdash; I explain my reasoning,
+        and by default I accept them.</li>
+      <li><b>Progress.</b> XP, badges and per-category stats are saved in your browser (localStorage).</li>
+    </ul>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/answers-a.js"></script>
+<script src="js/answers-b.js"></script>
+<script src="js/answers-c.js"></script>
+<script src="js/answers-d.js"></script>
+<script src="js/validator.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
